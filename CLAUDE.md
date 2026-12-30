@@ -36,8 +36,9 @@ files in `notes/` if the directory exists.
   uses fsolve
 
 ## 2. Decisions
-- JAX on CPU with `jax_enable_x64`; sensitivities by `jax.jacfwd` / `jax.hessian` through
-  the integrator (diffrax or a fixed-step high-order scheme; compare with SciPy DOP853)
+- JAX on CPU with `jax_enable_x64`; sensitivities by nested `jax.jacfwd` through our own
+  fixed-step RK8 scheme (faster than diffrax's Dopri8 at equal accuracy, except for nearly
+  bang-bang control, where they are about equal). Smaller rho1 needs more steps
 - MPS is not used (no float64). Everything runs on CPU
 - Bang-bang switching: hyperbolic-tangent smoothing with a decreasing parameter rho1, as in the
   paper (Secs. 3.5 and 4.2.4); Table 2 is compared at rho1 = 1. Detecting the switching times
