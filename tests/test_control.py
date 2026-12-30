@@ -99,3 +99,12 @@ def test_smoothed_solution_converges_to_bang_bang():
     # H (rho -> 0) is continuous across the switches
     h = [float(hamiltonian(jnp.asarray(y), 1e-9, TMAX, C)) for y in (Y0, y_ref)]
     assert abs(h[1] - h[0]) < 1e-9
+
+
+def test_primer_smoothing_is_canonical_and_regular_at_zero():
+    y, eps = random_y(), 1e-2
+    grad = jax.grad(hamiltonian)(y, 1.0, TMAX, C, eps=eps)
+    np.testing.assert_allclose(canonical_dynamics(y, 1.0, TMAX, C, eps=eps), J @ grad, atol=1e-12)
+    zero_primer = y.at[10:13].set(0.0)
+    hess = jax.hessian(lambda y: canonical_dynamics(y, 1.0, TMAX, C, eps=eps))(zero_primer)
+    assert np.all(np.isfinite(hess))

@@ -27,9 +27,14 @@ from scipy.integrate import solve_ivp
 from .dynamics import MU, natural_dynamics
 
 
-def switching_function(y, exhaust_velocity):
+def primer_norm(p, eps=0.0):
+    """sqrt(|p|^2 + eps^2). With eps > 0 the thrust direction -p / norm stays smooth at p = 0."""
+    return jnp.sqrt(p @ p + eps**2)
+
+
+def switching_function(y, exhaust_velocity, eps=0.0):
     """S(y) for y = [r, v, m, lam_r, lam_v, lam_m]."""
-    return exhaust_velocity * jnp.linalg.norm(y[10:13]) / y[6] + y[13] - 1
+    return exhaust_velocity * primer_norm(y[10:13], eps) / y[6] + y[13] - 1
 
 
 def throttle(s, rho):
@@ -37,9 +42,9 @@ def throttle(s, rho):
     return jax.nn.sigmoid(2 * s / rho)
 
 
-def _dynamics_given_throttle(y, u, tmax, exhaust_velocity, mu):
+def _dynamics_given_throttle(y, u, tmax, exhaust_velocity, mu, eps=0.0):
     x, m, lam, p = y[:6], y[6], y[7:13], y[10:13]
-    p_norm = jnp.linalg.norm(p)  # the thrust direction is undefined for p = 0
+    p_norm = primer_norm(p, eps)  # the thrust direction is undefined for p = 0 and eps = 0
     f0, vjp = jax.vjp(lambda x: natural_dynamics(x, mu), x)
     dv = f0[3:] - tmax * u / m * p / p_norm
     dm = -tmax * u / exhaust_velocity
@@ -48,18 +53,18 @@ def _dynamics_given_throttle(y, u, tmax, exhaust_velocity, mu):
     return jnp.concatenate([f0[:3], dv, jnp.array([dm]), dlam, jnp.array([dlam_m])])
 
 
-def canonical_dynamics(y, rho, tmax, exhaust_velocity, mu=MU):
+def canonical_dynamics(y, rho, tmax, exhaust_velocity, mu=MU, eps=0.0):
     """F(y) of Eq. (5) with the smoothed control; `tmax` is the nondimensional thrust."""
-    u = throttle(switching_function(y, exhaust_velocity), rho)
-    return _dynamics_given_throttle(y, u, tmax, exhaust_velocity, mu)
+    u = throttle(switching_function(y, exhaust_velocity, eps), rho)
+    return _dynamics_given_throttle(y, u, tmax, exhaust_velocity, mu, eps)
 
 
-def hamiltonian(y, rho, tmax, exhaust_velocity, mu=MU):
+def hamiltonian(y, rho, tmax, exhaust_velocity, mu=MU, eps=0.0):
     """Conserved Hamiltonian whose canonical equations are `canonical_dynamics`.
 
     It is min_u H plus a regularization that vanishes as rho -> 0.
     """
-    s = switching_function(y, exhaust_velocity)
+    s = switching_function(y, exhaust_velocity, eps)
     thrust_term = tmax / exhaust_velocity * rho / 2 * jax.nn.softplus(2 * s / rho)
     return y[7:13] @ natural_dynamics(y[:6], mu) - thrust_term
 
