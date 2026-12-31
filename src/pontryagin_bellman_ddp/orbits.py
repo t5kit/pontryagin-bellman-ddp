@@ -1,16 +1,11 @@
 """Periodic orbits: published end states of the paper's cases and differential correction.
 
-Sources of the published states (rounded as printed there):
-
-- DRO and halo orbits: J. D. Aziz, "Low-Thrust Many-Revolution Trajectory Optimization",
-  Ph.D. dissertation, University of Colorado Boulder, Tables 7.1 and 7.5. The paper only
-  refers to the matching journal article (its Ref. 19, doi:10.2514/1.G003617). We assume
-  that the article uses the same states as the dissertation; this is not checked.
-- 9:2 NRHO and 2:1 retrograde resonant orbit: the paper itself, Sec. 5.3.
-
-The dissertation uses other Earth-Moon constants (its Table 2.1) than the paper. Its states are
-periodic only with its own mass parameter; with the paper's `MU` they are off by about 1e-3.
-The transfers are fixed-endpoint problems, so they can still use the printed states as they are.
+Source: the paper. Its second arXiv version and the journal article only cite their Ref. 19 for the
+DRO and halo end states, but the first arXiv version (arXiv:2502.20291v1, Sec. V) prints them.
+Those states are periodic with the paper's own mass parameter. We assume that the later versions
+kept them. The dissertation behind Ref. 19 (J. D. Aziz, University of Colorado Boulder, Tables 7.1
+and 7.5) lists the same orbits for another mass parameter, so its velocities differ by about 1e-3:
+do not mix them with the paper's constants.
 """
 
 from dataclasses import dataclass
@@ -20,20 +15,15 @@ import jax.numpy as jnp
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from .dynamics import DAY_S, MU, natural_dynamics
-
-MU_AZIZ = 0.012004715741012  # dissertation, Table 2.1
-# Characteristic time of the dissertation [s]. The periods in days printed in the paper for the
-# NRHO and the resonant orbit also match this value, not the paper's own t* (0.4 % larger).
-TU_SOURCE_S = 375_727.551633535
+from .dynamics import DAY_S, MU, TU_S, natural_dynamics
 
 
 @dataclass(frozen=True)
 class PublishedOrbit:
     state: tuple[float, ...]  # [r, v], nondimensional, on a perpendicular crossing of y = 0
-    period_days: float  # as printed
+    # As printed. The DRO periods match the paper's t*, the others a t* that is 0.4 % smaller
+    period_days: float
     jacobi: float | None = None
-    mu: float = MU  # mass parameter used by the source
 
     @property
     def x0(self) -> np.ndarray:
@@ -41,14 +31,18 @@ class PublishedOrbit:
 
     @property
     def period(self) -> float:
-        """Nondimensional period, accurate only to the printed digits."""
-        return self.period_days * DAY_S / TU_SOURCE_S
+        """Nondimensional period, only a starting value for the correction."""
+        return self.period_days * DAY_S / TU_S
 
 
-DRO_INITIAL = PublishedOrbit((1.171359, 0.0, 0.0, 0.0, -0.489458, 0.0), 13.4, mu=MU_AZIZ)
-DRO_TARGET = PublishedOrbit((1.301844, 0.0, 0.0, 0.0, -0.642177, 0.0), 21.6, mu=MU_AZIZ)
-HALO_L2 = PublishedOrbit((1.16, 0.0, -0.122697, 0.0, -0.207128, 0.0), 14.2, 3.0931, mu=MU_AZIZ)
-HALO_L1 = PublishedOrbit((0.85, 0.0, 0.173890, 0.0, 0.262114, 0.0), 11.2, 3.0090, mu=MU_AZIZ)
+DRO_INITIAL = PublishedOrbit((1.171359, 0.0, 0.0, 0.0, -0.490885570748594, 0.0), 13.4)
+DRO_TARGET = PublishedOrbit((1.301844, 0.0, 0.0, 0.0, -0.643017351154134, 0.0), 21.6)
+HALO_L2 = PublishedOrbit(
+    (1.16, 0.0, -0.124717974690841, 0.0, -0.208674361935424, 0.0), 14.21, 3.092443171773858
+)
+HALO_L1 = PublishedOrbit(
+    (0.85, 0.0, 0.175465930494154, 0.0, 0.262898463480571, 0.0), 11.11, 3.007850050482039
+)
 NRHO_9_2 = PublishedOrbit((1.0188262, 0.0, -0.17979826, 0.0, -0.09618936, 0.0), 6.39, 3.0497942)
 RESONANT_2_1 = PublishedOrbit((-1.0280902, 0.0, 0.0, 0.0, 1.4548866, 0.0), 25.96, 0.89703010)
 
