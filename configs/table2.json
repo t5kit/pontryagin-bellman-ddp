@@ -1,0 +1,15 @@
+{
+  "seed": 0,
+  "samples": 500,
+  "max_iter": 800,
+  "rho": 1.0,
+  "cases": {
+    "1rev": {"tmax_n": 0.25, "days": 17.5, "stages": [5, 10]},
+    "2rev": {"tmax_n": 0.15, "days": 35.0, "stages": [5, 10]},
+    "5rev": {"tmax_n": 0.05, "days": 87.5, "stages": [5, 10, 15]}
+  },
+  "settings": {
+    "paper": {"half_width": 1000.0, "scale": [1, 1, 1, 100, 100, 100, 0.01]},
+    "scaled": {"half_width": 0.05, "scale": [20, 20, 20, 20, 20, 20, 1]}
+  }
+}

@@ -39,7 +39,8 @@ files in `notes/` if the directory exists.
 - JAX on CPU with `jax_enable_x64`; sensitivities by nested `jax.jacfwd` through our own
   fixed-step RK8 scheme (faster than diffrax's Dopri8 at equal accuracy, except for nearly
   bang-bang control, where they are about equal). Smaller rho1 needs more steps
-- MPS is not used (no float64). Everything runs on CPU
+- MPS is not used (no float64). Everything runs on CPU; heavy experiments (the Table 2 study) also
+  use the free Colab GPU
 - Bang-bang switching: hyperbolic-tangent smoothing with a decreasing parameter rho1, as in the
   paper (Secs. 3.5 and 4.2.4); Table 2 is compared at rho1 = 1. Detecting the switching times
   and integrating piecewise is only used as a final check of converged solutions
@@ -51,7 +52,7 @@ files in `notes/` if the directory exists.
 
 ## 3. Working rules
 - Ask before committing
-- Everything must run for free on a laptop CPU
+- Everything must run for free on a laptop CPU (heavy experiments: free Colab GPU, see section 2)
 - Keep the paper's equation and algorithm numbers in code comments
 - Nondimensional CR3BP units inside; convert to kg, km, s only at input/output
 - Every random run is reproducible from a seed and a config file
