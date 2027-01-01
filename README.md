@@ -1,3 +1,5 @@
+![pontryagin-bellman-ddp: path of a five-revolution transfer around the Moon, thrust arcs in orange](docs/banner.png)
+
 # pontryagin-bellman-ddp
 
 Unofficial JAX implementation of
