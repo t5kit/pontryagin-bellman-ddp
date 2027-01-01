@@ -117,7 +117,35 @@ uv sync
 uv run pytest -q
 ```
 
-Solve one transfer from a random start, or from a shooting solution:
+Use it from Python, here for the 1-revolution transfer:
+
+```python
+import numpy as np
+
+from pontryagin_bellman_ddp.dynamics import Units, days_to_tu
+from pontryagin_bellman_ddp.orbits import DRO_INITIAL, DRO_TARGET
+from pontryagin_bellman_ddp.pddp import Options, Problem, solve
+
+units = Units()
+problem = Problem(
+    x0=np.append(DRO_INITIAL.x0, 1.0),  # position, velocity, mass (1 = initial mass)
+    target=DRO_TARGET.x0,               # position and velocity on arrival
+    duration=days_to_tu(17.5),
+    tmax=units.thrust(0.25),            # newtons
+    exhaust_velocity=units.exhaust_velocity,
+    n_stages=10,
+)
+rng = np.random.default_rng(0)
+guess = rng.uniform(-0.05, 0.05, (problem.n_stages, 7))
+result = solve(problem, guess, Options(k_rho=0.7))
+print(result.converged, result.iterations, units.mass_kg(result.y[-1, 6]))
+```
+
+This takes about a minute and a half and gives 1991.48 kg. Change the end states, the duration or
+the thrust to try another transfer. Not every start converges, so check `result.converged` and try
+other guesses; we have only tested the transfers in the tables above.
+
+Or run the scripts. Solve one transfer from a random start, or from a shooting solution:
 
 ```
 uv run python experiments/table1.py random 1rev 0
