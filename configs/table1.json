@@ -3,8 +3,6 @@
   "half_width": 0.05,
   "k_rho": 0.7,
   "max_iter": 5000,
-  "candidates": 3,
-  "random_starts": 10,
   "cases": {
     "1rev": {"tmax_n": 0.25, "days": 17.5, "stages": 10, "nodes": 5, "guesses": 50},
     "2rev": {"tmax_n": 0.15, "days": 35.0, "stages": 10, "nodes": 5, "guesses": 50},

@@ -1,7 +1,7 @@
 [project]
 name = "pontryagin-bellman-ddp"
 version = "0.1.0"
-description = "Unofficial JAX implementation of Pontryagin-Bellman differential dynamic programming for low-thrust trajectory optimization with path constraints (Sidhoum & Oguri)"
+description = "Unofficial JAX implementation of Pontryagin-Bellman differential dynamic programming (Sidhoum & Oguri) for low-thrust transfers, without the path constraints"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
