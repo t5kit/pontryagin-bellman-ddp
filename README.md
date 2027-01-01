@@ -30,6 +30,11 @@ not stated in it, and we had to choose them (see [below](#what-we-had-to-choose)
 
 ### Fuel-optimal transfers (Table 1)
 
+![Left: path of the five-revolution transfer around the Moon, spiralling from the small initial orbit to the larger target orbit, with the thrust arcs marked. Right: throttle over 87.5 days, switching between 0 and 100 % in ten thrust arcs.](docs/transfer_5rev.png)
+
+*Our 5-revolution solution, found by PDDP from a shooting solution: the engine runs in ten arcs,
+35 % of the flight time.*
+
 Final mass in kg, from 2000 kg at the start, with nearly bang-bang thrust (smoothing parameter
 rho1 = 0.01). The two versions of the paper on arXiv print different values, so both are listed.
 
@@ -68,9 +73,9 @@ from the same guesses. With 100 guesses, the 95 % margin of our rates is up to 1
 
 - **Almost all of our converged PDDP runs keep the engine on all the time** ("full thrust": final
   mass 1980.23 kg for 1 and 5 revolutions, 1976.28 kg for 2). They reach the target but save no
-  fuel. A likely reason is that such large guesses saturate the throttle from the start, but we did not
-  test this. We do not know whether it also happens in the paper's runs. A convergence rate alone does not show it, so look
-  at the final mass too.
+  fuel. A likely reason is that such large guesses saturate the throttle from the start, but we
+  did not test this. We do not know whether it also happens in the paper's runs. A convergence
+  rate alone does not show it, so look at the final mass too.
 - **Do not use these numbers to compare PDDP with indirect shooting.** Our baseline uses SciPy's
   `hybr`, the paper's uses MATLAB's `fsolve`, and ours converges far less often than the paper's.
 - The Table 1 runs above use much smaller guesses, in [-0.05, 0.05], and our own scaling. That is
@@ -117,6 +122,12 @@ uv run python experiments/table1.py random 1rev 0
 uv run python experiments/table1.py shoot 5rev
 uv run python experiments/table1.py polish 5rev 0
 uv run python experiments/table1.py summary
+```
+
+Draw the figure above from the saved solution:
+
+```
+uv run python experiments/figure_table1.py 5rev results/table1/polish_5rev_0.npz docs/transfer_5rev.png
 ```
 
 Run one condition of the convergence study:
